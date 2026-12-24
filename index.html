@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GoalZone</title>
+<meta name="claude:search" content="Maquette d’une application de football : matchs par date et par compétition en sections dépliables, simulation animée d’un match, solde et paiement fictifs. Aucune vidéo réelle n’est diffusée.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:dark;--f:#071a33;--c:#0f2a4d;--l:#24477a;--t:#f2f7ff;--o:#ffc531}
+body{margin:0;background:var(--f);color:var(--t);font:15px system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}
+header,.r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+header b{font-size:22px;color:var(--o)}
+button,input,select{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:8px;padding:9px 12px}
+.o{background:var(--o);color:#071a33;border:0;font-weight:600}
+#p{position:relative;aspect-ratio:16/9;margin:10px 0;border-radius:12px;overflow:hidden;background:repeating-linear-gradient(90deg,#167a43 0 10%,#1a8a4c 10% 20%)}
+#p:before{content:"";position:absolute;inset:6% 4%;border:2px solid #fff9}
+#p:after{content:"";position:absolute;left:50%;top:6%;bottom:6%;border-left:2px solid #fff9}
+#b{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;left:49%;top:48%;transition:1s;z-index:2}
+#s{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#fff;padding:8px;text-align:center;z-index:3}
+#d{flex:1;min-width:0}
+details{background:var(--c);border:1px solid var(--l);border-radius:10px;margin:8px 0}
+summary{padding:12px;cursor:pointer}
+.m{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--l)}
+.m span{flex:1}.m small{display:block;opacity:.75}
+i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.r{margin:8px 0}.r>*{flex:1;min-width:0}#nav button{flex:0 0 48px}[aria-pressed=true]{border-color:var(--o);color:var(--o)}
+</style>
+</head>
+<body>
+<main>
+<header><b>⚽ GoalZone</b><span id="w"></span><button class="o" id="rc">+500 F</button></header>
+<div id="p"><div id="b"></div><div id="s" role="status">Touchez « Voir » pour lancer une simulation.</div></div>
+<div class="r"><button id="vj" aria-pressed="true">Par jour</button><button id="vs" aria-pressed="false">Toute la saison</button></div>
+<div class="r" id="nav"><button id="av" aria-label="Jour précédent">‹</button><input type="date" id="d" aria-label="Date"><button id="ap" aria-label="Jour suivant">›</button></div>
+<div class="r"><select id="f" aria-label="Compétition"></select><input type="search" id="q" placeholder="Chercher une équipe" aria-label="Équipe"></div>
+<div id="x"></div>
+<p><small>Maquette : argent fictif, action simulée, aucune vraie vidéo. Heures du Bénin, à confirmer. <span id="src"></span></small></p>
+</main>
+<script>
+const comps=["Premier League","Liga","Championnat d’Arabie saoudite","Ligue 1","Bundesliga","Ligue des champions","Coupe du Roi","Supercoupes","Coupe du monde","Coupe du monde des clubs","CAN"];
+const data={"2027-01-01":{0:"21:00 Leeds-Everton",2:"17:30 Al Nassr-Al Hilal"},
+"2027-01-02":{0:"13:30 Brighton-Manchester United|16:00 Arsenal-Ipswich|16:00 Liverpool-Coventry|16:00 Brentford-Crystal Palace|16:00 Nottingham Forest-Fulham|16:00 Sunderland-Hull|18:30 Bournemouth-Aston Villa",1:"14:00 Rayo Vallecano-Atlético Madrid|16:15 Levante-Valence|18:30 Real Sociedad-Osasuna|21:00 Espanyol-FC Barcelone"},
+"2027-01-03":{0:"15:00 Chelsea-Newcastle|17:30 Manchester City-Tottenham"}};
+let argent=0,payes=[],timer;
+const col=n=>"hsl("+[...n].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360+" 70% 55%)";
+function solde(){w.textContent="Solde : "+argent+" F"}
+function simuler(a,z){
+ clearInterval(timer);let min=0,g=[0,0];
+ timer=setInterval(()=>{
+  min+=3;b.style.left=8+Math.random()*82+"%";b.style.top=10+Math.random()*70+"%";
+  let ev="";if(Math.random()<.07){const k=Math.random()<.5?0:1;g[k]++;ev=" BUT !"}
+  s.textContent="Simulation "+Math.min(min,90)+"’ | "+a+" "+g[0]+" - "+g[1]+" "+z+ev;
+  if(min>=90)clearInterval(timer)},1000);
+ p.scrollIntoView({behavior:"smooth"});
+}
+function ligne(m){
+ const r=document.createElement("div");r.className="m";
+ const n=document.createElement("span"),h=document.createElement("small");
+ for(const e of [m.a,m.z]){const i=document.createElement("i");i.style.background=col(e);n.append(i,e,document.createElement("br"))}
+ h.textContent=m.h+(m.s?" · Score "+m.s:"");n.append(h);
+ const bt=document.createElement("button"),id=m.j+m.a+m.z;bt.className="o";
+ bt.textContent=payes.includes(id)?"Revoir":"Simuler 50 F";
+ bt.onclick=()=>{if(!payes.includes(id)){if(argent<50){s.textContent="Solde insuffisant : touchez +500 F.";p.scrollIntoView();return}argent-=50;payes.push(id);solde();bt.textContent="Revoir"}simuler(m.a,m.z)};
+ r.append(n,bt);return r;
+}
+let saison=false,matchs=[];
+function section(titre,liste,ouvert){
+ const e=document.createElement("details"),t=document.createElement("summary");
+ t.textContent=titre+" ("+liste.length+")";e.append(t);
+ const remplir=()=>{if(e.children.length<2)e.append(...liste.map(ligne))};
+ e.ontoggle=()=>e.open&&remplir();if(ouvert){e.open=true;remplir()}
+ return e;
+}
+function afficher(){
+ const mot=q.value.trim().toLowerCase();
+ const l=matchs.filter(m=>(saison||m.j===d.value)&&(!f.value||m.c===f.value)&&(m.a+" "+m.z).toLowerCase().includes(mot));
+ const g=new Map();
+ for(const m of l){const k=saison?m.j:m.c;if(!g.has(k))g.set(k,[]);g.get(k).push(m)}
+ let n=0;
+ x.replaceChildren(...[...g].map(([k,v])=>section(saison?new Date(k+"T12:00Z").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}):k,v,!saison||(k>=d.value&&n++<3))));
+ if(!l.length)x.textContent="Aucun match trouvé. Changez la date, la compétition ou l’équipe.";
+}
+function vue(v){saison=v;nav.hidden=v;vj.setAttribute("aria-pressed",!v);vs.setAttribute("aria-pressed",v);afficher()}
+async function charger(){
+ try{const r=await fetch("matchs.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();matchs=j.matchs;src.textContent="Mis à jour le "+new Date(j.maj).toLocaleDateString("fr-FR")+". Données : football-data.org."}
+ catch{matchs=Object.entries(data).flatMap(([j,o])=>Object.entries(o).flatMap(([i,t])=>t.split("|").map(v=>{const [a,z]=v.slice(6).split("-");return{j,h:v.slice(0,5),a,z,c:comps[i]}})));src.textContent="Calendrier partiel d’exemple (décembre 2026)."}
+ matchs.sort((a,b)=>(a.j+a.h).localeCompare(b.j+b.h));
+ f.replaceChildren(new Option("Toutes les compétitions",""),...[...new Set(matchs.map(m=>m.c))].map(c=>new Option(c)));
+ afficher();
+}
+const bouger=n=>{const t=new Date(d.value);t.setUTCDate(t.getUTCDate()+n);d.value=t.toISOString().slice(0,10);afficher()};
+av.onclick=()=>bouger(-1);ap.onclick=()=>bouger(1);d.onchange=f.onchange=q.oninput=afficher;
+vj.onclick=()=>vue(false);vs.onclick=()=>vue(true);
+d.value=new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Porto-Novo"});
+rc.onclick=()=>{argent+=500;solde()};
+solde();charger();
+</script>
+</body>
+</html>
